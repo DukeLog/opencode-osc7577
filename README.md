@@ -130,9 +130,12 @@ A resumed program starts with the environment of a new terminal, not the one it 
 ## Updating
 
 ```sh
-opencode plugin check     # lists the plugins that have a newer version
-opencode plugin update @dukelog/opencode-osc7577
+opencode plugin check                                    # lists the plugins that have a newer version
+opencode plugin update @dukelog/opencode-osc7577@latest  # or `opencode plugin update` for all of them
 ```
+
+`plugin update` and `plugin remove` take the entry exactly as it is in `cli.json`, `@latest` included;
+without it OpenCode answers that the plugin is not configured.
 
 A TUI started after the update loads the new version; one that is already running keeps the version it
 loaded until it is restarted (OpenCode 2.5.0).
@@ -147,7 +150,7 @@ release of this repository. An exact version (`@dukelog/opencode-osc7577@0.1.1`)
 ## Removing
 
 ```sh
-opencode plugin remove @dukelog/opencode-osc7577
+opencode plugin remove @dukelog/opencode-osc7577@latest
 ```
 
 This takes the entry out of `cli.json`. The records already sent stay with Rex until each TUI exits.
