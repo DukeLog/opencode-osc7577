@@ -136,6 +136,7 @@ test("a TUI started with --server comes back to that server", async () => {
   begin(tui, { args: ["--server", "http://devbox:4096", "-s", "ses_root"] });
   await tick();
   assert.deepEqual(decode(tui.writes[0]), ["opencode", "--server", "http://devbox:4096", "--session", "ses_root"]);
+  assert.equal(cwdOf(tui.writes[0]), undefined, "the session's directory is the server's");
 });
 
 test("without a token nothing is ever written", async () => {
@@ -204,16 +205,35 @@ test("ttyWriter writes the reports in order; a terminal that cannot be opened th
   }
 });
 
+test("ttyWriter writes the rest after a short write; a write that takes nothing fails", () => {
+  const got = [];
+  const counts = [3, 2, 100];
+  const io = {
+    openSync: () => 7,
+    writeSync: (fd, bytes, offset) => {
+      const n = Math.min(counts.shift(), bytes.length - offset);
+      got.push(bytes.subarray(offset, offset + n).toString());
+      return n;
+    },
+    closeSync: () => {},
+  };
+  ttyWriter("/dev/tty", io).write("\x1b]7577;é:mac=0\x1b\\");
+  assert.equal(got.join(""), "\x1b]7577;é:mac=0\x1b\\");
+  assert.equal(got.length, 3);
+  const stuck = ttyWriter("/dev/tty", { ...io, writeSync: () => 0 });
+  assert.throws(() => stuck.write("abc"), /took no bytes/);
+});
+
 test("ttyWriter opens the terminal again after a failed write, and survives a failed close", () => {
   const calls = [];
   let nextFd = 10;
   let failWrite = true;
   const io = {
     openSync: (path) => (calls.push(`open ${path}`), nextFd++),
-    writeSync: (fd, text) => {
-      calls.push(`write ${fd} ${text}`);
+    writeSync: (fd, bytes, offset) => {
+      calls.push(`write ${fd} ${bytes.subarray(offset).toString()}`);
       if (failWrite) throw new Error("EIO");
-      return text.length;
+      return bytes.length - offset;
     },
     closeSync: (fd) => {
       calls.push(`close ${fd}`);

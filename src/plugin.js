@@ -26,8 +26,9 @@ import { readToken } from "./token.js";
  */
 
 /**
- * The controlling terminal, written to directly: the renderer has no raw output of its own. A report is
- * one write of one complete sequence.
+ * The controlling terminal, written to directly: the renderer has no raw output of its own. A report goes
+ * out whole: a short write is followed by the rest, since half an escape sequence would swallow what the
+ * renderer writes next.
  * @param {string} [path]
  * @param {Pick<typeof fs, "openSync" | "writeSync" | "closeSync">} [io]
  */
@@ -48,7 +49,12 @@ export function ttyWriter(path = "/dev/tty", io = fs) {
     write(text) {
       fd ??= io.openSync(path, "w");
       try {
-        io.writeSync(fd, text);
+        const bytes = Buffer.from(text);
+        for (let done = 0; done < bytes.length;) {
+          const written = io.writeSync(fd, bytes, done);
+          if (!(written > 0)) throw new Error("the terminal took no bytes");
+          done += written;
+        }
       } catch (error) {
         // Reopen next time: the terminal may have been replaced.
         close();

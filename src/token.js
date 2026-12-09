@@ -10,8 +10,8 @@ import { readFile } from "node:fs/promises";
 const NAME = "OSC7577_TOKEN";
 /** 22 to 64 characters of [A-Za-z0-9_-], as the protocol requires. */
 const VALID = /^[\w-]{22,64}$/;
-/** A token in `ps eww` output, where entries are separated by spaces. A token contains no space. */
-const IN_PS = /(?:^|\s)OSC7577_TOKEN=([\w-]{22,64})(?=\s|$)/g;
+/** The variable in the environment part of `ps eww` output, where entries are separated by spaces. */
+const IN_PS = /(?:^|\s)OSC7577_TOKEN=([\w-]{22,64})(?=\s|$)/;
 
 /**
  * The token of a NUL-separated environment block, such as /proc/<pid>/environ.
@@ -25,31 +25,44 @@ export function tokenFromEnviron(block) {
 }
 
 /**
- * The token in `ps eww -o command= -p <pid>` output: the command line, then the environment. The last
- * match is taken, so that an argument that only looks like the variable does not hide it.
- * @param {string} output
+ * The token from two `ps` outputs for one process: `ps -ww -o command=`, the command line, and
+ * `ps eww -o command=`, the same line followed by the environment. Only what the second adds is searched,
+ * so an argument that looks like the variable is never taken for it. Outputs that do not line up give
+ * no token. ps shows no boundary inside the environment: a value that itself contains
+ * ` OSC7577_TOKEN=…` would be read as the variable. Only a program of the same user can set one, which
+ * the protocol trusts, and a wrong token makes the terminal ignore the report.
+ * @param {{ command: string, withEnvironment: string }} output
  * @returns {string | undefined}
  */
-export function tokenFromPs(output) {
-  return [...output.matchAll(IN_PS)].at(-1)?.[1];
+export function tokenFromPs({ command, withEnvironment }) {
+  const line = command.replace(/\n$/, "");
+  const full = withEnvironment.replace(/\n$/, "");
+  if (line === "" || !full.startsWith(`${line} `)) return undefined;
+  return IN_PS.exec(full.slice(line.length))?.[1];
 }
 
 /** @param {number} pid */
 const readEnviron = (pid) => readFile(`/proc/${pid}/environ`, "latin1");
 
 /**
- * @param {number} pid
+ * @param {string[]} args
  * @returns {Promise<string>}
  */
-const psEnvironment = (pid) =>
+const runPs = (args) =>
   new Promise((resolve, reject) => {
     execFile(
       "/bin/ps",
-      ["eww", "-o", "command=", "-p", String(pid)],
+      args,
       { timeout: 5000, maxBuffer: 4 << 20, env: { ...process.env, LC_ALL: "C" } },
       (error, stdout) => (error ? reject(error) : resolve(stdout)),
     );
   });
+
+/** @param {number} pid */
+const psOutputs = async (pid) => ({
+  command: await runPs(["-ww", "-o", "command=", "-p", String(pid)]),
+  withEnvironment: await runPs(["eww", "-o", "command=", "-p", String(pid)]),
+});
 
 /**
  * The token handed to this process by the terminal, or undefined when there is none.
@@ -58,7 +71,7 @@ const psEnvironment = (pid) =>
  *   env?: Record<string, string | undefined>,
  *   platform?: string,
  *   environ?: (pid: number) => Promise<string>,
- *   ps?: (pid: number) => Promise<string>,
+ *   ps?: (pid: number) => Promise<{ command: string, withEnvironment: string }>,
  * }} options
  * @returns {Promise<string | undefined>}
  */
@@ -78,7 +91,7 @@ export async function readToken({ pid, env = process.env, platform = process.pla
     }
   }
   try {
-    return tokenFromPs(await (ps ?? psEnvironment)(pid));
+    return tokenFromPs(await (ps ?? psOutputs)(pid));
   } catch {
     return undefined;
   }

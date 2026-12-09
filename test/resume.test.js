@@ -85,8 +85,9 @@ test("the record: the root session in its directory, otherwise clear", () => {
   assert.deepEqual(desiredRecord({ root: "s".repeat(129) }), { clear: true });
 });
 
-test("a TUI started against another server comes back to that server", () => {
-  assert.deepEqual(desiredRecord({ root: "ses_1", server: "http://devbox:4096" }), {
+test("a TUI started against another server comes back to that server, in its own directory", () => {
+  // The session's directory is on the server's machine: no cwd, so the terminal uses the TUI's.
+  assert.deepEqual(desiredRecord({ root: "ses_1", directory: "/home/remote/app", server: "http://devbox:4096" }), {
     argv: ["opencode", "--server", "http://devbox:4096", "--session", "ses_1"],
   });
 });

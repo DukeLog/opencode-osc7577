@@ -78,15 +78,17 @@ export function serverFrom(args) {
 
 /**
  * What the pane should come back as. A session on screen: `opencode --session <root>` in the session's
- * directory, with `--server <url>` when the TUI talks to a server other than the background service, so
- * that it comes back to the same one. The home screen, OpenCode's tabs (one TUI, several sessions) and
- * an ID the terminal's rule cannot match have no one command: clear.
+ * directory. A TUI that talks to a server other than the background service keeps `--server <url>`, so
+ * that it comes back to the same one, and sends no directory: the session's is on the server's machine,
+ * so the terminal uses the TUI's own. The home screen, OpenCode's tabs (one TUI, several sessions) and an
+ * ID the terminal's rule cannot match have no one command: clear.
  * @param {{ root?: string, directory?: string, tabs?: boolean, server?: string }} screen
  * @returns {ResumeRecord}
  */
 export function desiredRecord({ root, directory, tabs, server }) {
   if (tabs || !root || !SESSION_ID.test(root)) return { clear: true };
-  const argv = ["opencode", ...(server ? ["--server", server] : []), "--session", root];
+  if (server) return { argv: ["opencode", "--server", server, "--session", root] };
+  const argv = ["opencode", "--session", root];
   return directory ? { argv, cwd: directory } : { argv };
 }
 

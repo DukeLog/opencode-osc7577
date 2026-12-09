@@ -30,8 +30,8 @@ out again when OpenCode gets the terminal back after Ctrl+Z and `fg`, because wh
 have replaced the record.
 
 A TUI started with `--server <url>` reports `opencode --server <url> --session <id>`, so that it would come
-back to that server and not to the local one. Rex does not trust that command by default; see
-[Rex rules](#rex-rules).
+back to that server and not to the local one, in the directory the TUI runs in (the session's directory is
+on the server's machine). Rex does not trust that command by default; see [Rex rules](#rex-rules).
 
 ## Requirements
 
@@ -91,8 +91,8 @@ A resumed program starts with the environment of a new terminal, not the one it 
 - **The token.** Rex gives each pane a secret, `OSC7577_TOKEN`, and accepts a report only if it carries a
   hash of the report and that token. OpenCode deletes the variable from its environment when it starts,
   so that the programs it runs cannot report in its place. The plugin reads it from the process's initial
-  environment instead: `/proc/<pid>/environ` on Linux, `ps eww -p <pid>` on macOS. Where the variable is
-  still set, the plugin takes it and removes it.
+  environment instead: `/proc/<pid>/environ` on Linux; on macOS, what `ps eww` shows after the command
+  line. Where the variable is still set, the plugin takes it and removes it.
 - **The report** is one write of one escape sequence to the TUI's own terminal, `/dev/tty`. It carries
   the command, the directory, the TUI's pid, the time and the hash, never the token.
 - **The session.** The plugin follows what OpenCode shows (its route and session data, reactively) and
@@ -114,9 +114,10 @@ A resumed program starts with the environment of a new terminal, not the one it 
 
 ## Limits
 
-- **Flags do not come back.** `--auto`, `--prompt`, `--continue` and `--standalone` are not part of the
-  command: a resumed session asks for permissions again, and comes back through the background service,
-  which has the same sessions. Only `--server` is kept.
+- **Flags do not come back.** Launch flags such as `--auto`, `--prompt`, `--continue` and `--standalone`
+  are not replayed. Permissions in the resumed TUI follow its settings and the permissions you saved, so
+  dropping `--auto` does not by itself bring the prompts back; without `--standalone` the session comes
+  back through the background service, which has the same sessions. Only `--server` is kept.
 - **The directory must still exist.** Rex does not resume a record whose directory is gone; the pane
   comes back as a shell.
 - **A shell above OpenCode is not restored.** Rex restarts the reported command, not a `nix develop`,
