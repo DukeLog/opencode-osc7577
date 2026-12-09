@@ -1,0 +1,67 @@
+{
+  "name": "@dukelog/opencode-osc7577",
+  "version": "0.1.0",
+  "description": "OpenCode plugin: tells the terminal how to bring back the session on screen (Program Resume, OSC 7577), so that a restart of Rex reopens your OpenCode sessions instead of empty shells.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Andrei Loginov",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DukeLog/opencode-osc7577.git"
+  },
+  "homepage": "https://github.com/DukeLog/opencode-osc7577#readme",
+  "bugs": "https://github.com/DukeLog/opencode-osc7577/issues",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "osc7577",
+    "program-resume",
+    "rex",
+    "terminal",
+    "tui",
+    "session",
+    "resume"
+  ],
+  "exports": {
+    "./tui": "./src/tui.js"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=20",
+    "opencode": ">=2.2.0"
+  },
+  "peerDependencies": {
+    "solid-js": ">=1.9.0"
+  },
+  "peerDependenciesMeta": {
+    "solid-js": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "knip": "knip",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run knip",
+    "test": "node --test test/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-lines=98 --test-coverage-branches=95 --test-coverage-functions=98 test/*.test.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^20.19.43",
+    "eslint": "^10.16.0",
+    "eslint-plugin-regexp": "^3.3.3",
+    "globals": "^17.15.0",
+    "knip": "^6.54.0",
+    "prettier": "^3.10.2",
+    "solid-js": "^1.9.20",
+    "typescript": "^7.0.2"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
