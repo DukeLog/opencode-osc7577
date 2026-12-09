@@ -1,6 +1,6 @@
 {
   "name": "@dukelog/opencode-osc7577",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "OpenCode plugin: tells the terminal how to bring back the session on screen (Program Resume, OSC 7577), so that a restart of Rex reopens your OpenCode sessions instead of empty shells.",
   "type": "module",
   "license": "MIT",
