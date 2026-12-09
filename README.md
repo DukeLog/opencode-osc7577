@@ -57,7 +57,7 @@ rex block call -b "$REX_BLOCK" program_resume_records
 ```
 
 ```json
-{"records":[{"owner":{"pid":76534,"name":"opencode"},"program":"opencode","cwd":"/Users/you/code/app","reported_at":"2026-12-09T14:37:45Z","chosen":true,"trusted":true,"rule":"opencode","command":["opencode","--session","ses_daf814d84ffePSp74ido9kJuQn"]}]}
+{"records":[{"owner":{"pid":48211,"name":"opencode"},"program":"opencode","cwd":"/Users/you/code/app","reported_at":"2026-12-09T14:37:45Z","chosen":true,"trusted":true,"rule":"opencode","command":["opencode","--session","ses_da4f8b1c2ffeWq0e3kHn7sYt2Q"]}]}
 ```
 
 An empty list means the pane shows no single session (home, tabs) or the plugin is not loaded there.
