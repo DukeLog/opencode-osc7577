@@ -48,7 +48,8 @@ opencode plugin add @dukelog/opencode-osc7577@latest
 
 OpenCode recognises a TUI plugin and adds it to `~/.config/opencode/cli.json`. Running TUIs load it by
 themselves, and each reports the session it shows within seconds. Nothing needs to be configured:
-Rex's built-in `opencode` rule already trusts the command.
+Rex's built-in `opencode` rule already trusts the command. New versions come with
+`opencode plugin update` ([Updating](#updating)).
 
 To see what a pane would come back as, run this inside it, or with `-b <block>` from another pane:
 
@@ -128,16 +129,20 @@ A resumed program starts with the environment of a new terminal, not the one it 
 
 ## Updating
 
-An entry `@dukelog/opencode-osc7577@latest` updates by itself: OpenCode looks for a new version when it
-starts and every 24 hours. Without `@latest` the entry stays on the version it installed until you update
-it:
-
 ```sh
+opencode plugin check     # lists the plugins that have a newer version
 opencode plugin update @dukelog/opencode-osc7577
 ```
 
-An exact version (`@dukelog/opencode-osc7577@0.1.0`) is pinned. Every version on npm is a
-[release](https://github.com/DukeLog/opencode-osc7577/releases) of this repository.
+A TUI started after the update loads the new version; one that is already running keeps the version it
+loaded until it is restarted (OpenCode 2.5.0).
+
+OpenCode's documentation says that an entry with `@latest` also updates by itself, when OpenCode starts and
+every 24 hours. For a TUI plugin, which lives in `cli.json`, OpenCode 2.5.0 did not do so when a TUI
+started (watched for 5 minutes), so update by hand when a
+[release](https://github.com/DukeLog/opencode-osc7577/releases) comes out. Every version on npm is a
+release of this repository. An exact version (`@dukelog/opencode-osc7577@0.1.1`) is pinned and skipped by
+`plugin update`.
 
 ## Removing
 
@@ -145,7 +150,7 @@ An exact version (`@dukelog/opencode-osc7577@0.1.0`) is pinned. Every version on
 opencode plugin remove @dukelog/opencode-osc7577
 ```
 
-Running TUIs unload it. The records they already sent stay with Rex until each TUI exits.
+This takes the entry out of `cli.json`. The records already sent stay with Rex until each TUI exits.
 
 ## Development
 
