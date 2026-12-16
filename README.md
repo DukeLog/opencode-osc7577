@@ -35,7 +35,7 @@ on the server's machine). Rex does not trust that command by default; see [Rex r
 
 ## Requirements
 
-- **OpenCode 2.2.0 or newer.** Checked on 2.2.0, 2.2.7, 2.3.0, 2.3.2, 2.4.0, 2.4.6 and 2.5.0, with Rex.
+- **OpenCode 2.2.0 or newer.** Checked on 2.2.0, 2.2.7, 2.3.0, 2.3.2, 2.4.0, 2.4.6, 2.5.0 and 2.5.1, with Rex.
 - **A terminal that supports OSC 7577.** That is Rex; the protocol is open, so any terminal that adopts it
   works the same way. Elsewhere the plugin finds no token and writes nothing.
 - **macOS or Linux.** Not Windows.
@@ -50,6 +50,16 @@ OpenCode recognises a TUI plugin and adds it to `~/.config/opencode/cli.json`. R
 themselves, and each reports the session it shows within seconds. Nothing needs to be configured:
 Rex's built-in `opencode` rule already trusts the command. New versions come with
 `opencode plugin update` ([Updating](#updating)).
+
+Instead of the command, the entry can be written into `cli.json` by hand, for example from dotfiles; a TUI
+that starts with it installs the plugin from npm:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "plugins": ["@dukelog/opencode-osc7577@latest"]
+}
+```
 
 To see what a pane would come back as, run this inside it, or with `-b <block>` from another pane:
 
